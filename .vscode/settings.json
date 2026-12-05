@@ -1,0 +1,13 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\ai-service\\.venv\\Scripts\\python.exe",
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/target": false
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "editor.formatOnSave": false,
+  "git.ignoreLimitWarning": true
+}

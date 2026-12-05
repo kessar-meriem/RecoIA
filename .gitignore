@@ -1,0 +1,28 @@
+﻿# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Java / Maven
+**/target/
+
+# Angular / Node
+node_modules/
+.angular/cache/
+dist/
+
+# Fichiers générés
+**/build/
+.DS_Store
+Thumbs.db

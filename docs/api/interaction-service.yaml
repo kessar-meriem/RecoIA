@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: interaction-service
+  version: 0.1.0
+  description: 'Port 8084. Appels clients via la gateway (8080) avec Authorization:
+    Bearer <JWT>.'
+servers:
+- url: http://localhost:8080
+  description: gateway
+paths:
+  /api/interactions/ratings:
+    put:
+      summary: Noter (1 a 5), remplace la note existante
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rating'
+        '400':
+          description: Note hors 1-5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingRequest'
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/interactions/ratings/me:
+    get:
+      summary: Mes notes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rating'
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/interactions/favorites/{bookId}:
+    post:
+      summary: Ajouter un favori (idempotent)
+      responses:
+        '201':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Retirer
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/interactions/favorites/me:
+    get:
+      summary: Mes favoris
+      responses:
+        '200':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/interactions/consultations/{bookId}:
+    post:
+      summary: Enregistrer une consultation
+      responses:
+        '201':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/interactions/consultations/me:
+    get:
+      summary: Historique (100 derniers)
+      responses:
+        '200':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/admin/interactions/stats:
+    get:
+      summary: Totaux notes / favoris / consultations
+      responses:
+        '200':
+          description: OK
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: integer
+      description: Injecte par la gateway a partir du JWT (ne jamais l'envoyer depuis
+        un client).
+  schemas:
+    RatingRequest:
+      type: object
+      properties:
+        bookId: &id001
+          type: integer
+          format: int64
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+      - bookId
+      - stars
+    Rating:
+      type: object
+      properties:
+        id: *id001
+        userId: *id001
+        bookId: *id001
+        stars:
+          type: integer

@@ -1,0 +1,102 @@
+openapi: 3.0.3
+info:
+  title: auth-service
+  version: 0.1.0
+  description: 'Port 8081. Appels clients via la gateway (8080) avec Authorization:
+    Bearer <JWT>.'
+servers:
+- url: http://localhost:8080
+  description: gateway
+paths:
+  /api/auth/register:
+    post:
+      summary: Inscription (role STUDENT)
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation
+        '409':
+          description: E-mail deja utilise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      security: []
+  /api/auth/login:
+    post:
+      summary: Connexion
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Identifiants invalides
+        '429':
+          description: Trop de tentatives
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: integer
+      description: Injecte par la gateway a partir du JWT (ne jamais l'envoyer depuis
+        un client).
+  schemas:
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+      required:
+      - email
+      - password
+    LoginRequest:
+      type: object
+      properties:
+        email: &id001
+          type: string
+        password: *id001
+      required:
+      - email
+      - password
+    AuthResponse:
+      type: object
+      properties:
+        token: *id001
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - STUDENT
+        userId:
+          type: integer
+          format: int64

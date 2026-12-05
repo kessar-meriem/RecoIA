@@ -1,0 +1,16 @@
+syntax = "proto3";
+package recoia.interaction;
+option java_multiple_files = true;
+option java_package = "dz.recoia.grpc.interaction";
+
+// Serveur : interaction-service (port gRPC 9084). Client : recommendation-service.
+service InteractionService {
+  rpc GetUserInteractions(UserInteractionsRequest) returns (UserInteractionsReply);
+}
+message UserInteractionsRequest { int64 user_id = 1; }
+message RatingEntry { int64 book_id = 1; int32 stars = 2; }
+message UserInteractionsReply {
+  repeated RatingEntry ratings = 1;
+  repeated int64 favorite_book_ids = 2;
+  repeated int64 consulted_book_ids = 3;
+}

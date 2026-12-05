@@ -1,0 +1,26 @@
+type Query {
+  "Indicateurs du tableau de bord administrateur."
+  dashboard: Dashboard!
+}
+
+type Dashboard {
+  totalStudents: Int!
+  totalBooks: Int!
+  pending: Int!
+  accepted: Int!
+  rejected: Int!
+  topConsulted: [BookCount!]!
+  topRecommended: [BookCount!]!
+  activityByDay: [DayCount!]!
+}
+
+type BookCount {
+  bookId: Int!
+  title: String!
+  count: Int!
+}
+
+type DayCount {
+  day: String!
+  recommendations: Int!
+}

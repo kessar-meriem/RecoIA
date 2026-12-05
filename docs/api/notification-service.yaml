@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: notification-service
+  version: 0.1.0
+  description: 'Port 8086. Appels clients via la gateway (8080) avec Authorization:
+    Bearer <JWT>.'
+servers:
+- url: http://localhost:8080
+  description: gateway
+paths:
+  /api/notifications/me:
+    get:
+      summary: Mes notifications
+      responses:
+        '200':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/notifications/{id}/read:
+    patch:
+      summary: Marquer comme lue
+      responses:
+        '200':
+          description: OK
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: integer
+      description: Injecte par la gateway a partir du JWT (ne jamais l'envoyer depuis
+        un client).
+  schemas: {}

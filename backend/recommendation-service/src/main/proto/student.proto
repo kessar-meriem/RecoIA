@@ -1,0 +1,18 @@
+syntax = "proto3";
+package recoia.student;
+option java_multiple_files = true;
+option java_package = "dz.recoia.grpc.student";
+
+// Serveur : student-service (port gRPC 9082). Client : recommendation-service.
+service StudentProfileService {
+  // NOT_FOUND si l'etudiant n'a pas encore cree son profil.
+  rpc GetProfile(GetProfileRequest) returns (ProfileReply);
+}
+message GetProfileRequest { int64 user_id = 1; }
+message ProfileReply {
+  int64 user_id = 1;
+  string full_name = 2;
+  repeated string interests = 3;
+  string field_of_study = 4;
+  string level = 5;
+}

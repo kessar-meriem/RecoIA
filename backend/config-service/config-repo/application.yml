@@ -1,0 +1,7 @@
+# Configuration commune a tous les services (aucun secret ici)
+app:
+  jwt:
+    ttl-minutes: 60
+logging:
+  level:
+    root: INFO

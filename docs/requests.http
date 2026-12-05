@@ -1,0 +1,55 @@
+### Fichier de requetes pour l'extension "REST Client" : cliquer sur "Send Request" au-dessus de chaque bloc.
+@host = http://localhost:8080
+
+### 1. Connexion etudiant de demo (stocke le token)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "etudiant01@demo.recoia.dz", "password": "Demo#Etudiant2026" }
+
+###
+@token = {{login.response.body.token}}
+
+### 2. Mon profil
+GET {{host}}/api/students/me
+Authorization: Bearer {{token}}
+
+### 3. Recherche de livres
+GET {{host}}/api/books?q=hunger&size=5
+Authorization: Bearer {{token}}
+
+### 4. Generer des recommandations (IA)
+POST {{host}}/api/recommendations/generate
+Authorization: Bearer {{token}}
+
+### 5. Mes recommandations
+GET {{host}}/api/recommendations/me
+Authorization: Bearer {{token}}
+
+### 6. Connexion administrateur
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@recoia.dz", "password": "Admin#Demo2026" }
+
+###
+@adminToken = {{adminLogin.response.body.token}}
+
+### 7. Tableau de bord GraphQL (admin)
+POST {{host}}/api/admin/graphql
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "query": "{ dashboard { totalStudents totalBooks accepted rejected topConsulted { title count } } }" }
+
+### 8. Etudiant sur une route admin : doit repondre 403
+GET {{host}}/api/admin/students
+Authorization: Bearer {{token}}
+
+### 9. IA directe (sans passerelle)
+POST http://localhost:8090/recommend
+Content-Type: application/json
+
+{ "interests": ["fantasy"], "ratings": [{ "book_id": 2767052, "rating": 5 }], "top_n": 5 }

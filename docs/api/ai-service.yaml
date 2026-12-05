@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: RecoIA ai-service
+  description: Moteur de recommandation hybride (TF-IDF + embeddings Kitabe + popularite).
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /recommend:
+    post:
+      summary: Recommend
+      operationId: recommend_recommend_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /similar/{book_id}:
+    get:
+      summary: Similar
+      operationId: similar_similar__book_id__get
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: top_n
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 10
+          title: Top N
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecommendationOut'
+                title: Response Similar Similar  Book Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /reload-catalog:
+    post:
+      summary: Reload Catalog
+      operationId: reload_catalog_reload_catalog_post
+      parameters:
+      - name: x-internal-token
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Internal-Token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReloadRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    CatalogBook:
+      properties:
+        book_id:
+          type: integer
+          title: Book Id
+        title:
+          type: string
+          maxLength: 300
+          minLength: 1
+          title: Title
+        authors:
+          type: string
+          maxLength: 500
+          title: Authors
+          default: ''
+        genres:
+          items:
+            type: string
+          type: array
+          maxItems: 20
+          title: Genres
+        description:
+          type: string
+          maxLength: 10000
+          title: Description
+          default: ''
+        image_url:
+          type: string
+          maxLength: 500
+          title: Image Url
+          default: ''
+        average_rating:
+          type: number
+          maximum: 5.0
+          minimum: 0.0
+          title: Average Rating
+          default: 0
+        ratings_count:
+          type: integer
+          minimum: 0.0
+          title: Ratings Count
+          default: 0
+      type: object
+      required:
+      - book_id
+      - title
+      title: CatalogBook
+    Components:
+      properties:
+        content:
+          type: number
+          title: Content
+        embedding:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Embedding
+        popularity:
+          type: number
+          title: Popularity
+        penalty:
+          type: number
+          title: Penalty
+      type: object
+      required:
+      - content
+      - embedding
+      - popularity
+      - penalty
+      title: Components
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    RatingIn:
+      properties:
+        book_id:
+          type: integer
+          title: Book Id
+        rating:
+          type: integer
+          maximum: 5.0
+          minimum: 1.0
+          title: Rating
+      type: object
+      required:
+      - book_id
+      - rating
+      title: RatingIn
+    RecommendRequest:
+      properties:
+        interests:
+          items:
+            type: string
+          type: array
+          maxItems: 50
+          title: Interests
+        ratings:
+          items:
+            $ref: '#/components/schemas/RatingIn'
+          type: array
+          maxItems: 5000
+          title: Ratings
+        favorites:
+          items:
+            type: integer
+          type: array
+          maxItems: 5000
+          title: Favorites
+        consulted:
+          items:
+            type: integer
+          type: array
+          maxItems: 5000
+          title: Consulted
+        rejected:
+          items:
+            type: integer
+          type: array
+          maxItems: 5000
+          title: Rejected
+        accepted:
+          items:
+            type: integer
+          type: array
+          maxItems: 5000
+          title: Accepted
+        top_n:
+          type: integer
+          maximum: 50.0
+          minimum: 1.0
+          title: Top N
+          default: 10
+      type: object
+      title: RecommendRequest
+    RecommendResponse:
+      properties:
+        strategy:
+          type: string
+          title: Strategy
+        recommendations:
+          items:
+            $ref: '#/components/schemas/RecommendationOut'
+          type: array
+          title: Recommendations
+        ignored_book_ids:
+          items:
+            type: integer
+          type: array
+          title: Ignored Book Ids
+        weights:
+          additionalProperties:
+            type: number
+          type: object
+          title: Weights
+      type: object
+      required:
+      - strategy
+      - recommendations
+      - ignored_book_ids
+      - weights
+      title: RecommendResponse
+    RecommendationOut:
+      properties:
+        book_id:
+          type: integer
+          title: Book Id
+        title:
+          type: string
+          title: Title
+        authors:
+          type: string
+          title: Authors
+        score:
+          type: number
+          title: Score
+        components:
+          $ref: '#/components/schemas/Components'
+        reason:
+          type: string
+          title: Reason
+      type: object
+      required:
+      - book_id
+      - title
+      - authors
+      - score
+      - components
+      - reason
+      title: RecommendationOut
+    ReloadRequest:
+      properties:
+        books:
+          items:
+            $ref: '#/components/schemas/CatalogBook'
+          type: array
+          maxItems: 20000
+          title: Books
+      type: object
+      required:
+      - books
+      title: ReloadRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

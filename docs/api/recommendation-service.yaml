@@ -1,0 +1,141 @@
+openapi: 3.0.3
+info:
+  title: recommendation-service
+  version: 0.1.0
+  description: 'Port 8085. Appels clients via la gateway (8080) avec Authorization:
+    Bearer <JWT>.'
+servers:
+- url: http://localhost:8080
+  description: gateway
+paths:
+  /api/recommendations/me:
+    get:
+      summary: Mes recommandations (score decroissant)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recommendation'
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      security:
+      - bearerAuth: []
+  /api/recommendations/generate:
+    post:
+      summary: Generer (gRPC student + interaction -> ai-service)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recommendation'
+        '503':
+          description: Un service dependant est indisponible
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: topN
+        in: query
+        schema:
+          type: integer
+          default: 10
+      security:
+      - bearerAuth: []
+  /api/recommendations/{id}/feedback:
+    post:
+      summary: Accepter ou rejeter
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '404':
+          description: Pas la recommandation de cet etudiant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackRequest'
+      parameters:
+      - $ref: '#/components/parameters/XUserId'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/admin/recommendations/stats:
+    get:
+      summary: Totaux total / acceptees / rejetees
+      responses:
+        '200':
+          description: OK
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+  /api/admin/graphql:
+    post:
+      summary: 'Requetes GraphQL du tableau de bord (schema : docs/graphql/schema.graphqls)'
+      responses:
+        '200':
+          description: OK
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: integer
+      description: Injecte par la gateway a partir du JWT (ne jamais l'envoyer depuis
+        un client).
+  schemas:
+    Recommendation:
+      type: object
+      properties:
+        id: &id001
+          type: integer
+          format: int64
+        userId: *id001
+        bookId: *id001
+        score:
+          type: number
+          format: double
+        reason: &id002
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+          - REJECTED
+        createdAt: *id002
+    FeedbackRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - ACCEPTED
+          - REJECTED
+      required:
+      - decision

@@ -1,0 +1,449 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Python : installer l'environnement",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\setup-python.ps1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "recoia",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "detail": "A faire une seule fois"
+    },
+    {
+      "label": "2. Backend : compiler (mvn package)",
+      "type": "shell",
+      "command": "mvn",
+      "args": [
+        "-DskipTests",
+        "package"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "detail": "A faire une fois, puis apres chaque modification du Java"
+    },
+    {
+      "label": "Backend : auth-service - Authentification (8081)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "auth-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : student-service - Etudiants (8082)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "student-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : book-service - Livres (8083)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "book-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : interaction-service - Interactions (8084)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "interaction-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : recommendation-service - Recommandations (8085)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "recommendation-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : notification-service - Notifications (8086)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "notification-service"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Backend : api-gateway - Passerelle (8080)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-service.ps1",
+        "-Name",
+        "api-gateway"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "IA : ai-service (8090)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-ai.ps1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "ia",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "Frontend : Angular (4200)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-frontend.ps1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "frontend",
+        "clear": true
+      },
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeSinceStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Started|Uvicorn running|Local:"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "3. DEMARRER TOUT (backend + IA + frontend)",
+      "dependsOn": [
+        "Backend : auth-service - Authentification (8081)",
+        "Backend : student-service - Etudiants (8082)",
+        "Backend : book-service - Livres (8083)",
+        "Backend : interaction-service - Interactions (8084)",
+        "Backend : recommendation-service - Recommandations (8085)",
+        "Backend : notification-service - Notifications (8086)",
+        "Backend : api-gateway - Passerelle (8080)",
+        "IA : ai-service (8090)",
+        "Frontend : Angular (4200)"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "detail": "Lance 9 terminaux. Attendre ~1 minute."
+    },
+    {
+      "label": "4. Donnees de demo : seed_demo.py",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-python-script.ps1",
+        "seed_demo.py"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "recoia",
+        "clear": true
+      },
+      "problemMatcher": [],
+      "detail": "Apres le 1er demarrage des services (les tables doivent exister)"
+    },
+    {
+      "label": "Diagnostic : diagnose.py",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-python-script.ps1",
+        "diagnose.py"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "recoia",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test de parcours : smoke_test.py",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\run-python-script.ps1",
+        "smoke_test.py"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "recoia",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests IA : pytest",
+      "type": "process",
+      "command": "${workspaceFolder}\\ai-service\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\ai-service"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Tests backend : mvn test",
+      "type": "shell",
+      "command": "mvn",
+      "args": [
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Tests frontend : ng test",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "test",
+        "--",
+        "--watch=false"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\frontend\\recoia-frontend"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

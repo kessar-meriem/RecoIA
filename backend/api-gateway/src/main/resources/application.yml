@@ -1,0 +1,64 @@
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      default-filters:
+        - SecureHeaders
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ORIGINS:http://localhost:4200}
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: [Authorization, Content-Type]
+            maxAge: 3600
+
+      routes:
+        - id: auth
+          uri: ${AUTH_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**
+
+        - id: student
+          uri: ${STUDENT_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/students/**,/api/admin/students/**
+
+        - id: book
+          uri: ${BOOK_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/books/**,/api/admin/books/**
+
+        - id: interaction
+          uri: ${INTERACTION_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/interactions/**,/api/admin/interactions/**
+
+        - id: recommendation
+          uri: ${RECO_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/recommendations/**,/api/admin/recommendations/**,/api/admin/graphql
+
+        - id: notification
+          uri: ${NOTIFICATION_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/notifications/**
+
+app:
+  login-rate:
+    max: 10
+    window-seconds: 60
+  jwt:
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

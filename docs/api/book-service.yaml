@@ -1,0 +1,246 @@
+openapi: 3.0.3
+info:
+  title: book-service
+  version: 0.1.0
+  description: 'Port 8083. Appels clients via la gateway (8080) avec Authorization:
+    Bearer <JWT>.'
+servers:
+- url: http://localhost:8080
+  description: gateway
+paths:
+  /api/books:
+    get:
+      summary: Recherche paginee
+      responses:
+        '200':
+          description: OK
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: genre
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          default: 20
+      security:
+      - bearerAuth: []
+  /api/books/genres:
+    get:
+      summary: Genres disponibles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: &id002
+                  type: string
+      security:
+      - bearerAuth: []
+  /api/books/batch:
+    get:
+      summary: Plusieurs livres (100 ids max)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+        '400':
+          description: ids invalides
+      parameters:
+      - name: ids
+        in: query
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/books/{id}:
+    get:
+      summary: Detail
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: Introuvable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/admin/books:
+    post:
+      summary: Creer un livre
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '409':
+          description: ISBN deja present
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest'
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+  /api/admin/books/{id}:
+    put:
+      summary: Modifier
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+    delete:
+      summary: Supprimer
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+  /api/admin/books/import:
+    post:
+      summary: Import CSV (title, authors, genres obligatoires ; isbn, external_id,
+        description, image_url, year optionnels)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+        '400':
+          description: Fichier invalide (extension, UTF-8, colonnes)
+      security:
+      - bearerAuth: []
+      description: Reserve au role ADMIN (403 sinon, applique par la gateway).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XUserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: integer
+      description: Injecte par la gateway a partir du JWT (ne jamais l'envoyer depuis
+        un client).
+  schemas:
+    Book:
+      type: object
+      properties:
+        id: &id001
+          type: integer
+          format: int64
+        externalId: *id001
+        title: *id002
+        authors: *id002
+        isbn: *id002
+        description: *id002
+        imageUrl: *id002
+        publicationYear: &id003
+          type: integer
+        averageRating:
+          type: number
+          format: double
+        ratingsCount: *id003
+        genres:
+          type: array
+          items: *id002
+    BookRequest:
+      type: object
+      properties:
+        title: *id002
+        authors: *id002
+        genres:
+          type: array
+          items: *id002
+        isbn: *id002
+        description: *id002
+        imageUrl: *id002
+        publicationYear: *id003
+      required:
+      - title
+      - authors
+      - genres
+    ImportResult:
+      type: object
+      properties:
+        imported: *id003
+        rejected: *id003
+        rejections:
+          type: array
+          items:
+            type: object
+            properties:
+              line: *id001
+              reason: *id002
